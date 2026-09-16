@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Video-Forge app mark. Flat white on transparency, no tile.
+       32-unit grid: every straight edge on a whole unit so the small
+       raster frames have crisp edges. This file is the master. -->
+  <path fill="#ffffff" fill-rule="evenodd"
+        d="M5 6 h22 a3 3 0 0 1 3 3 v14 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3
+           v-14 a3 3 0 0 1 3 -3 z
+           M4 9 h2 v2.5 h-2 z  M4 14.5 h2 v2.5 h-2 z  M4 20 h2 v2.5 h-2 z
+           M26 9 h2 v2.5 h-2 z  M26 14.5 h2 v2.5 h-2 z  M26 20 h2 v2.5 h-2 z
+           M13 11 L22 16 L13 21 Z"/>
+</svg>

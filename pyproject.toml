@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "videoforge"
+version = "0.5.0"
+description = "AI-first video platform: generation pipeline + op-log document kernel + transcript editor"
+requires-python = ">=3.11"
+dependencies = [
+    "edge-tts>=6.1",
+    "Pillow>=12.3.0",
+]
+
+[project.optional-dependencies]
+api = ["anthropic>=0.40"]
+stt = ["faster-whisper>=1.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+videoforge = "videoforge.cli:main"
+forge = "videoforge.forge_cli:main"
+
+[tool.setuptools.packages.find]
+include = ["videoforge*"]
+
+[tool.setuptools.package-data]
+# the shell UI ships inside the wheel (static/ is data, not a package)
+videoforge = ["shell/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

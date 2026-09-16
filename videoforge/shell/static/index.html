@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoForge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="topbar">
+      <div class="brand">
+        <span>VideoForge</span>
+        <span class="name"><b id="projName">loading…</b></span>
+      </div>
+      <div class="ws-tabs" role="tablist" aria-label="Workspace">
+        <button class="ws-tab active" data-ws="edit" id="wsEditBtn"
+                role="tab" aria-selected="true" aria-controls="ws-edit">Editing</button>
+        <button class="ws-tab" data-ws="clips" id="wsClipsBtn"
+                role="tab" aria-selected="false" aria-controls="ws-clips">Clips</button>
+      </div>
+      <div class="top-actions">
+        <button class="btn icon" id="undoBtn" title="Undo (Ctrl+Z)"></button>
+        <button class="btn icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)"></button>
+        <button class="btn" id="fillersBtn">Fillers</button>
+        <button class="btn" id="silencesBtn">Silences</button>
+        <button class="btn" id="palBtn" title="Command palette (Ctrl+K)"></button>
+      </div>
+    </div>
+
+    <!-- ============================ EDIT workspace ============================ -->
+    <div class="workspace" id="ws-edit">
+      <div class="work">
+        <div class="panel left">
+          <div class="head"><span class="ptab">Transcript <span class="count" id="wordCount">0</span></span>
+            <div class="spacer"></div>
+            <button class="btn icon" id="cutBtn" title="Cut selected words (Del)"></button>
+          </div>
+          <div class="transcript" id="transcript"></div>
+        </div>
+        <div class="divider-v" id="panelDivider" title="drag to resize"></div>
+
+        <div class="panel monitor-panel">
+          <div class="head"><span class="ptab">Program: <b id="progName">—</b></span>
+            <span class="head-note" id="pvNote"></span></div>
+          <div class="monitor">
+            <video id="pv" playsinline preload="auto"
+                   aria-label="Program monitor preview"></video>
+            <div class="pv-empty" id="pvEmpty">no previewable source</div>
+          </div>
+          <div class="transport" role="group" aria-label="Transport controls">
+            <span class="tc" id="tcCur">00:00:00:00</span>
+            <div class="tbtns">
+              <button class="tbtn" id="tMarkIn" title="Mark in (I)"></button>
+              <button class="tbtn" id="tStart" title="To start (Home)"></button>
+              <button class="tbtn" id="tBack" title="Step back (←)"></button>
+              <button class="tbtn play" id="tPlay" title="Play/Pause (Space)"></button>
+              <button class="tbtn" id="tFwd" title="Step forward (→)"></button>
+              <button class="tbtn" id="tEnd" title="To end (End)"></button>
+              <button class="tbtn" id="tMarkOut" title="Mark out (O)"></button>
+              <button class="tbtn speed" id="tSpeed" title="Playback speed (L)">1×</button>
+            </div>
+            <span class="tc io" id="tcIO" title="In → out range (X clears)"></span>
+            <span class="tc dim" id="tcDur">00:00:00:00</span>
+          </div>
+        </div>
+
+        <div class="panel right">
+          <div class="head tabs" role="tablist" aria-label="Panel">
+            <button class="tab ai active" data-tab="copilot" id="tabCopilot"
+                    role="tab" aria-selected="true">Copilot</button>
+            <button class="tab" data-tab="inspector" id="tabInspector"
+                    role="tab" aria-selected="false">Effects</button>
+            <button class="tab" data-tab="scopes" id="tabScopes"
+                    role="tab" aria-selected="false">Scopes</button>
+            <button class="tab" data-tab="renders" id="tabRenders"
+                    role="tab" aria-selected="false">Export
+              <span class="badge" id="renderBadge" style="display:none">0</span></button>
+          </div>
+          <div class="tabpane" id="pane-copilot">
+            <div class="ask">
+              <input id="askInput" placeholder="Tell the copilot what to edit…"
+                     autocomplete="off">
+              <button class="btn primary" id="askBtn">Ask</button>
+            </div>
+            <button class="btn wide" id="suggestBtn">Analyze timeline</button>
+            <div class="changesets" id="changesets">
+              <div class="empty">Analyze the timeline or ask the copilot for edits.
+                Every suggestion previews before it's applied — and undoes as one step.</div>
+            </div>
+          </div>
+          <div class="tabpane inspector" id="pane-inspector" style="display:none"></div>
+          <div class="tabpane scopes" id="pane-scopes" style="display:none">
+            <div class="scope">
+              <div class="scope-head">Histogram <span class="scope-note">luma + RGB</span></div>
+              <canvas id="scopeHist" width="300" height="150"></canvas>
+            </div>
+            <div class="scope">
+              <div class="scope-head">Waveform <span class="scope-note">luma by column</span></div>
+              <canvas id="scopeWave" width="300" height="150"></canvas>
+            </div>
+            <div class="scope-empty" id="scopeEmpty">Play or scrub the program
+              monitor to read levels. Single-source projects only.</div>
+          </div>
+          <div class="tabpane" id="pane-renders" style="display:none">
+            <div class="render-form">
+              <select id="renderPreset">
+                <option value="">source framing</option>
+                <option value="youtube">youtube 1080p</option>
+                <option value="shorts">shorts (vertical)</option>
+                <option value="reels">reels (vertical)</option>
+                <option value="tiktok">tiktok (vertical)</option>
+                <option value="podcast">podcast (audio)</option>
+              </select>
+              <select id="renderCaptions">
+                <option value="none">no captions</option>
+                <option value="static">static captions</option>
+                <option value="karaoke">karaoke captions</option>
+              </select>
+              <select id="renderRange">
+                <option value="all">entire sequence</option>
+                <option value="io">in → out range</option>
+              </select>
+              <button class="btn primary wide" id="renderBtn">Export in background</button>
+            </div>
+            <div class="jobs" id="jobs">
+              <div class="empty">No renders yet. The editor stays fully usable
+                while renders run — each job works from a snapshot.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-h" id="tlDivider" title="drag to resize the timeline"></div>
+
+      <div class="timeline">
+        <div class="tl-toolbar">
+          <span class="tc tl-tc" id="tlTc">00:00:00:00</span>
+          <div class="sep"></div>
+          <button class="btn icon active" id="snapBtn" title="Snapping (N)"></button>
+          <button class="btn icon active" id="linkBtn" title="Linked selection — edit A/V together"></button>
+          <div class="sep"></div>
+          <div class="zoom">
+            <button class="btn icon" id="zoomOut" title="Zoom out (-)">−</button>
+            <span>zoom</span>
+            <button class="btn icon" id="zoomIn" title="Zoom in (+)">+</button>
+          </div>
+          <div class="spacer" style="flex:1"></div>
+          <span class="kbd">V select · C razor · S split · I/O in-out · N snap</span>
+        </div>
+        <div class="tl-body">
+          <div class="tool-rail">
+            <button class="rail-btn active" id="toolSelect" title="Selection tool (V)"></button>
+            <button class="rail-btn" id="toolRazor" title="Razor tool (C)"></button>
+            <button class="rail-btn" id="splitBtn" title="Split selected clip at playhead (S)"></button>
+          </div>
+          <div class="tl-scroll" id="tlScroll">
+            <div class="tl-inner" id="tlInner"></div>
+          </div>
+          <div class="meter" id="meter" title="audio meter (dB)">
+            <div class="meter-bar"><div class="meter-fill" id="meterL"></div></div>
+            <div class="meter-bar"><div class="meter-fill" id="meterR"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ CLIPS workspace =========================== -->
+    <div class="workspace" id="ws-clips" style="display:none">
+      <div class="clips-hero">
+        <div class="hero-row">
+          <input id="clipQuery" placeholder="Describe the moments you want (optional)"
+                 autocomplete="off">
+          <button class="btn opus" id="clipAnalyzeBtn">Get clips</button>
+        </div>
+        <div class="hero-opts">
+          <label>clips <input type="number" id="clipCount" value="6" min="1" max="20"></label>
+          <label>min <input type="number" id="clipMin" value="15" min="3">s</label>
+          <label>max <input type="number" id="clipMax" value="60" min="5">s</label>
+          <select id="clipPreset">
+            <option value="shorts">shorts (vertical)</option>
+            <option value="reels">reels (vertical)</option>
+            <option value="tiktok">tiktok (vertical)</option>
+            <option value="youtube">youtube 1080p</option>
+          </select>
+          <select id="clipCaptions">
+            <option value="karaoke">karaoke captions</option>
+            <option value="static">static captions</option>
+            <option value="none">no captions</option>
+          </select>
+          <div class="spacer"></div>
+          <span class="kbd">AI-scored moments from the edited timeline · exports run in the background</span>
+        </div>
+      </div>
+      <div class="clips-grid" id="clipsGrid">
+        <div class="empty big">Get clips scans the edited timeline for
+          short-form moments, scored for hooks, pacing, and self-containedness.</div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span>duration <b id="statDur">--</b></span>
+      <span id="statFmt"></span>
+      <span class="msg" id="msg" style="opacity:0"></span>
+      <span class="save" id="saveState">journaled</span>
+      <span class="rev" id="rev">rev 0</span>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="palette">
+      <input id="palInput" placeholder="Type a command…" autocomplete="off">
+      <div class="results" id="palResults"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
