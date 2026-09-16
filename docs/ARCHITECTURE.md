@@ -4,7 +4,7 @@ VideoForge is an AI video production pipeline: one command turns a brief
 (topic, goal, audience, length, styles) into a rendered, captioned,
 upload-ready YouTube video plus thumbnail and SEO metadata.
 
-This document describes the architecture as built (v0.1) and where each
+This document describes the architecture as built (v0.5) and where each
 piece of the full product vision plugs in later. Scope decisions live in
 `ROADMAP.md`.
 
@@ -232,7 +232,7 @@ The loader isolates failures per-plugin and gates on an API version. See
 
 ## Where the rest of the product vision lands
 
-| Vision item | Now (v0.1) | Grows into |
+| Vision item | Now (v0.5) | Grows into |
 |---|---|---|
 | Idea generation / ranking | — | M2 `ideate` command: N concepts + LLM-heuristic scores (labeled estimates) |
 | Research + citations | folded into script prompt | M2 research stage w/ web search provider, sources.json |

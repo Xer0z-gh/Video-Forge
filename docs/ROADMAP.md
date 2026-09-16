@@ -138,8 +138,8 @@ suite beachheads on.
   (3.3:1 → **4.6:1**, AA for small text)
 - ⏳ [L] A docking *framework* — panels resize but do not yet rearrange
 - ⏳ [—] Scrub preview — gated on the S7 engine
-- ❌ **Emoji and dingbat glyphs in the UI — REJECTED** (2026-07-11, his call:
-  the UI read "too AI-ish"). Replaced with a **monochrome SVG icon system**
+- ❌ **Emoji and dingbat glyphs in the UI — REJECTED** (2026-07-11: glyphs
+  read as consumer-app chrome, not as a pro NLE). Replaced with a **monochrome SVG icon system**
   (16px stroked grid, `currentColor`), flat chrome, one interaction blue, and
   plain-case labels. Verified by computed-style audit —
   `backgroundImage: none`, `boxShadow: none` — and by a DOM sweep confirming
@@ -229,7 +229,7 @@ through ffmpeg **without touching core**.
 ## Verification (must all pass before any stage is called done)
 | Suite | Count | Runs against |
 |---|---|---|
-| Backend tests | **200** | `pytest` |
+| Backend tests | **211** | `pytest` (211 passed, 2026-09-16) |
 | Lint | **clean** | `ruff` |
 | Kernel invertibility | fuzzed | undo-all restores byte-identical documents |
 | Live browser E2E | per stage | the real API, with zero console errors |

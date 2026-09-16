@@ -180,8 +180,8 @@ distributable desktop build matters (the web shell is the substrate).
 - Verified live: dissolve applied/undone from the Inspector, both trim
   directions exact to the 0.05 s grid, journal round-trips. 185 tests
 
-**Premiere chrome / Opus AI-surface pass — shipped 2026-07-10** (his
-call: Premiere for the general UI/UX, Opus for the AI functions):
+**Premiere chrome / Opus AI-surface pass — shipped 2026-07-10**
+(Premiere for the general UI/UX, Opus Clip for the AI functions):
 - Premiere: panel tab-headers (lit tab + blue underline on every panel),
   vertical tool rail (selection/razor/split), **snapping** (magnet
   toggle, N; clip drags and trims pull onto clip edges/playhead/marks,
@@ -206,8 +206,8 @@ call: Premiere for the general UI/UX, Opus for the AI functions):
   process must be RESTARTED after service.py edits — the first range
   render silently ignored the window because the server predated it.
 
-**De-AI visual pass — shipped 2026-07-11** (his note: the UI read
-"too AI-ish"; make it look like the real tools):
+**Visual system pass — shipped 2026-07-11** (make it read like the real
+tools):
 - **Monochrome SVG icon system** (`ICONS`/`ic()` in app.js, 16px stroked
   grid, currentColor) replaces *every* emoji/dingbat glyph — transport,
   tools, tabs, palette, clip badges. A DOM sweep confirms zero pict-glyph
@@ -406,6 +406,25 @@ caption kit and the duplicate module is gone. A **very short (~1s)
 near-silent clip** can still fail the AAC encode (`Qavg: nan`,
 "Conversion failed") — a deeper quiet-audio edge case downstream of the
 loudnorm fix; normal renders (real audio) are unaffected.
+
+**2026-09-15 (HTTP trust boundary) — verified and recorded:** the shell
+server is unauthenticated, so its trust boundary is "local same-origin
+only", enforced in `_trusted_request` on every GET and POST (static files
+included): exactly one `Host` header and it must be `localhost:<port>` or
+`127.0.0.1:<port>`; at most one `Origin`, and if present it must equal
+`http://<Host>`; `Sec-Fetch-Site: cross-site` is rejected outright.
+Anything else gets a 403 JSON body before any route runs — this closes
+DNS-rebinding reads of `/api/state` and cross-origin POSTs to `/api/edit`
+from a hostile page. `make_server` now raises `ValueError` for any bind
+other than `127.0.0.1`/`localhost`, so the editor cannot be exposed by
+accident. Covered by `tests/test_http_security.py` (cross-origin edit
+rejected for four origins, rebound `Host` cannot read state for three
+hosts, same-origin and Origin-less local API calls still work,
+`Sec-Fetch-Site: cross-site` without Origin rejected, static sibling
+cannot escape the root, public bind rejected). Alongside: Pillow bumped
+to `>=12.3.0` in pyproject. First recorded run since 2026-07-12:
+`python -m pytest -q` → **211 passed** (parametrised cases; the earlier
+"200" was pre-hardening).
 
 ## Sequencing constraints (the honest section)
 
