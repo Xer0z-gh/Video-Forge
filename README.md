@@ -284,5 +284,3 @@ distributed with this repository.
 
 Built by Tanner. I take fixed-price work on tools like this one — desktop
 apps, internal tools, browser extensions, automations.
-
-94666951+Xer0z-gh@users.noreply.github.com
